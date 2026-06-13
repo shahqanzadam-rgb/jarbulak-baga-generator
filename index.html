@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JARBULAK - Қазақ тілі баға генераторы</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/index.min.css">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .progress-bar { transition: width 1s cubic-bezier(0.17, 0.67, 0.83, 0.67); }
+        .fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; }
+            .glass-card { box-shadow: none; border: 1px solid #e5e7eb; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <header class="bg-white shadow-sm border-b border-gray-200 no-print">
+        <div class="max-w-5xl mx-auto px-4 py-6 flex flex-col items-center justify-center gap-3">
+            <h1 class="text-4xl sm:text-6xl font-black text-blue-800 tracking-[0.2em] uppercase">JARBULAK</h1>
+            <h2 class="text-lg text-gray-600 font-medium">Қазақ тілі — Баға генераторы</h2>
+        </div>
+    </header>
+
+    <main class="flex-grow flex items-center justify-center p-4 sm:p-8">
+        <div class="w-full max-w-4xl">
+            <div class="glass-card rounded-2xl shadow-xl p-6 sm:p-8 mb-8 no-print">
+                <h2 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                    📊 Бағаларды енгізу
+                </h2>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Inputs for each grade category -->
+                    <div class="space-y-2">
+                        <label class="text-sm font-bold text-emerald-700">"5" бағасы</label>
+                        <input type="number" id="grade5" min="0" value="0" class="w-full p-3 border-2 border-emerald-200 rounded-xl focus:ring-4 focus:ring-emerald-100 outline-none text-lg">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-sm font-bold text-blue-700">"4" бағасы</label>
+                        <input type="number" id="grade4" min="0" value="0" class="w-full p-3 border-2 border-blue-200 rounded-xl focus:ring-4 focus:ring-blue-100 outline-none text-lg">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-sm font-bold text-amber-700">"3" бағасы</label>
+                        <input type="number" id="grade3" min="0" value="0" class="w-full p-3 border-2 border-amber-200 rounded-xl focus:ring-4 focus:ring-amber-100 outline-none text-lg">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-sm font-bold text-rose-700">"2" бағасы</label>
+                        <input type="number" id="grade2" min="0" value="0" class="w-full p-3 border-2 border-rose-200 rounded-xl focus:ring-4 focus:ring-rose-100 outline-none text-lg">
+                    </div>
+                </div>
+
+                <div class="mt-8 flex gap-4">
+                    <button onclick="calculateGrades()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-lg transition-all">Есептеу</button>
+                    <button onclick="clearForm()" class="px-6 bg-gray-100 text-gray-600 rounded-xl hover:bg-gray-200">Тазалау</button>
+                </div>
+            </div>
+
+            <div id="resultsContainer" class="hidden space-y-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-white p-6 rounded-xl border-l-4 border-gray-500 shadow-md">
+                        <p class="text-sm text-gray-500">Барлық оқушы</p>
+                        <p class="text-3xl font-black text-gray-800" id="totalStudents">0</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl border-l-4 border-emerald-500 shadow-md">
+                        <p class="text-sm text-gray-500">Сапа көрсеткіші</p>
+                        <p class="text-3xl font-black text-emerald-600" id="qualityIndicator">0%</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl border-l-4 border-blue-500 shadow-md">
+                        <p class="text-sm text-gray-500">Үлгерім</p>
+                        <p class="text-3xl font-black text-blue-600" id="performanceIndicator">0%</p>
+                    </div>
+                </div>
+
+                <!-- Print button logic -->
+                <div class="no-print flex justify-end">
+                    <button onclick="window.print()" class="bg-indigo-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-indigo-700">Нәтижені басып шығару</button>
+                </div>
+
+                <div class="bg-white p-8 rounded-2xl shadow-xl">
+                    <h3 class="text-lg font-bold mb-6 text-gray-700">Бағалардың үлесі</h3>
+                    <div class="space-y-6">
+                        <div id="item5"><div class="flex justify-between font-bold mb-2"><span>"5"</span><span id="percent5">0%</span></div><div class="w-full bg-gray-100 h-3 rounded-full"><div id="bar5" class="progress-bar bg-emerald-500 h-full rounded-full" style="width:0%"></div></div></div>
+                        <div id="item4"><div class="flex justify-between font-bold mb-2"><span>"4"</span><span id="percent4">0%</span></div><div class="w-full bg-gray-100 h-3 rounded-full"><div id="bar4" class="progress-bar bg-blue-500 h-full rounded-full" style="width:0%"></div></div></div>
+                        <div id="item3"><div class="flex justify-between font-bold mb-2"><span>"3"</span><span id="percent3">0%</span></div><div class="w-full bg-gray-100 h-3 rounded-full"><div id="bar3" class="progress-bar bg-amber-500 h-full rounded-full" style="width:0%"></div></div></div>
+                        <div id="item2"><div class="flex justify-between font-bold mb-2"><span>"2"</span><span id="percent2">0%</span></div><div class="w-full bg-gray-100 h-3 rounded-full"><div id="bar2" class="progress-bar bg-rose-500 h-full rounded-full" style="width:0%"></div></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function calculateGrades() {
+            const g5 = parseInt(document.getElementById('grade5').value) || 0;
+            const g4 = parseInt(document.getElementById('grade4').value) || 0;
+            const g3 = parseInt(document.getElementById('grade3').value) || 0;
+            const g2 = parseInt(document.getElementById('grade2').value) || 0;
+
+            const total = g5 + g4 + g3 + g2;
+            if (total === 0) return;
+
+            const resultsContainer = document.getElementById('resultsContainer');
+            resultsContainer.classList.remove('hidden');
+
+            // Update UI
+            document.getElementById('totalStudents').textContent = total;
+            document.getElementById('qualityIndicator').textContent = (((g5 + g4) / total) * 100).toFixed(1) + '%';
+            document.getElementById('performanceIndicator').textContent = (((g5 + g4 + g3) / total) * 100).toFixed(1) + '%';
+
+            const grades = [g5, g4, g3, g2];
+            const ids = [5, 4, 3, 2];
+            
+            grades.forEach((g, i) => {
+                const percent = (g / total) * 100;
+                document.getElementById('percent' + ids[i]).textContent = percent.toFixed(1) + '%';
+                document.getElementById('bar' + ids[i]).style.width = percent + '%';
+            });
+
+            resultsContainer.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function clearForm() {
+            document.querySelectorAll('input').forEach(i => i.value = 0);
+            document.getElementById('resultsContainer').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
